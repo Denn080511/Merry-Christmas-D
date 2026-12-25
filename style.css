@@ -11,62 +11,99 @@ canvas {
 }
 canvas:active { cursor: grabbing; }
 
-/* Greeting and date share the same top alignment on desktop. */
+/* Keep the date in its own top row; the greeting sits beneath it. */
+#date-display {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  right: 24px;
+  z-index: 3;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: #142f5b;
+  letter-spacing: 1px;
+  text-shadow: 0 0 8px rgba(255,255,255,.9);
+  background: transparent;
+  padding: 0;
+  border: none;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .greeting {
   position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 1.4vh);
-  left: 0; right: 0; z-index: 2;
-  display: flex; flex-direction: column; align-items: center; gap: .08em;
-  pointer-events: none; user-select: none; -webkit-user-select: none;
+  top: calc(env(safe-area-inset-top, 0px) + 54px);
+  left: 0; right: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .12em;
+  padding: 0 16px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
   text-align: center;
 }
 .title {
-  margin: 0; white-space: nowrap;
-  font: italic 600 clamp(2.6rem, 6.8vw, 4.8rem)/.98 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  letter-spacing: .015em; color: #142f5b;
+  max-width: 100%;
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  font-size: clamp(3.5rem, 7.8vw, 5.8rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: .94;
+  letter-spacing: .005em;
+  color: #142f5b;
   text-shadow: 0 1px 0 rgba(255,247,251,.98), 0 0 7px rgba(255,247,251,.98),
     0 0 18px rgba(220,235,255,.9), 0 4px 15px rgba(8,22,48,.48);
   animation: greetingGlow 5s ease-in-out infinite alternate;
 }
 .subtitle {
-  margin-top: .12em; color: #b9dcff;
-  font: 600 clamp(1.4rem, 3.4vw, 2.1rem)/1 'Cormorant Garamond', Georgia, 'Parisienne', serif;
-  letter-spacing: .2em; text-transform: uppercase;
-  text-shadow: 0 1px 0 rgba(255,255,255,.95), 0 0 9px rgba(230,244,255,.98), 0 2px 12px rgba(10,31,65,.82);
-}
-#date-display {
-  position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 1.4vh);
-  right: 30px; z-index: 3;
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 21px; font-weight: 500; line-height: 1.1;
-  color: #142f5b; letter-spacing: 1px;
-  text-shadow: 0 0 8px rgba(255,255,255,.9);
-  background: transparent; padding: 0; border: none;
-  white-space: nowrap; pointer-events: none;
+  margin-top: .08em;
+  color: #b9dcff;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(255,255,255,.95), 0 0 9px rgba(230,244,255,.98),
+    0 2px 12px rgba(10,31,65,.82);
 }
 @keyframes greetingGlow {
   from { filter: brightness(.96); }
   to { filter: brightness(1.12); }
 }
 
-/* The date gets its own row on phones to prevent collisions with the longer title. */
-@media (max-width: 520px) {
+@media (max-width: 600px) {
+  #date-display {
+    top: calc(env(safe-area-inset-top, 0px) + 9px);
+    right: 12px;
+    font-size: 21px;
+    letter-spacing: .4px;
+  }
   .greeting {
-    top: calc(env(safe-area-inset-top, 0px) + 48px);
-    padding: 0 8px;
+    top: calc(env(safe-area-inset-top, 0px) + 52px);
+    padding: 0 10px;
+    gap: .16em;
   }
   .title {
-    font-size: clamp(1.9rem, 7.7vw, 2.7rem);
+    width: 100%;
+    font-size: clamp(2.35rem, 10vw, 3.35rem);
+    line-height: .94;
     letter-spacing: 0;
+    white-space: normal;
+    text-wrap: balance;
   }
   .subtitle {
-    font-size: clamp(1.25rem, 4.6vw, 1.6rem);
-    letter-spacing: .14em;
+    font-size: clamp(1.55rem, 6vw, 2.05rem);
+    letter-spacing: .12em;
   }
-  #date-display {
-    top: calc(env(safe-area-inset-top, 0px) + 10px);
-    right: 14px;
-    font-size: 21px;
-  }
+}
+@media (max-width: 360px) {
+  #date-display { font-size: 19px; }
+  .greeting { top: calc(env(safe-area-inset-top, 0px) + 49px); }
+  .title { font-size: 2.3rem; }
+  .subtitle { font-size: 1.45rem; }
 }
