@@ -182,8 +182,8 @@ function buildFlower(s, variant, open) {
 }
 
 /* ========== Scene, camera, light ========== */
-const renderer = new T.WebGLRenderer({ antialias: !MOBILE, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, MOBILE ? .85 : 1.8));
+const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, MOBILE ? 1.1 : 1.8));
 renderer.outputEncoding = T.sRGBEncoding;
 renderer.shadowMap.enabled = !MOBILE;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -263,7 +263,7 @@ BENCHES.forEach(([x, z]) => FLATS.push([x, z, 1, hills(x, z)]));
 SHRUBS.forEach(([x, z]) => FLATS.push([x, z, .5, hills(x, z)]));
 
 (() => {
-  const g = new T.PlaneGeometry(130, 130, MOBILE ? 64 : 200, MOBILE ? 64 : 200).rotateX(-Math.PI / 2), p = g.attributes.position, c = [];
+  const g = new T.PlaneGeometry(130, 130, MOBILE ? 110 : 200, MOBILE ? 110 : 200).rotateX(-Math.PI / 2), p = g.attributes.position, c = [];
   const snow = col('#eee4ee'), shade = col('#d9c6de'), path = col('#cdaeb9');
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i);
@@ -297,7 +297,7 @@ function windy(mat, weight, amp) {
 }
 function instances(geo, mat, count, place) {
   const mesh = new T.InstancedMesh(geo, mat, count), d = new T.Object3D(), c = new T.Color();
-  for (let i = 0; i < (MOBILE ? Math.ceil(count * .62) : count); i++) {
+  for (let i = 0; i < (MOBILE ? Math.ceil(count * .8) : count); i++) {
     c.setRGB(1, 1, 1); place(d, c, i); d.updateMatrix();
     mesh.setMatrixAt(i, d.matrix); mesh.setColorAt(i, c);
   }
@@ -314,7 +314,7 @@ function instances(geo, mat, count, place) {
     });
   }
   const mat = windy(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), 'position.y*position.y*8.', '.09');
-  instances(b.geo(), mat, MOBILE ? 360 : 1600, d => {
+  instances(b.geo(), mat, MOBILE ? 620 : 1600, d => {
     let x, z;
     do { x = R(-10, 10); z = R(-11, 7); } while (Math.abs(x - pathX(z)) < .6 || onFlat(x, z));
     d.position.set(x, ground(x, z) - .01, z); d.scale.setScalar(R(.6, 1.35));
@@ -329,7 +329,7 @@ function instances(geo, mat, count, place) {
     petal(b, at(v.x, v.y, v.z, R(0, 6.3), R(-1.5, 1.5)), R(.28, .45), .24, { point: true, cup: .4 }, a, l);
   }
   const mat = windy(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), '1.', '.025');
-  instances(b.geo(), mat, MOBILE ? 36 : 80, d => {
+  instances(b.geo(), mat, MOBILE ? 60 : 80, d => {
     let a, r, x, z;
     do { a = R(0, 6.283); r = R(7, 12); x = Math.cos(a) * r; z = Math.sin(a) * r; } while (z > 3 && Math.abs(x) < 3 || onFlat(x, z));
     const k = R(.25, .65);
@@ -351,7 +351,7 @@ function pineGeo(U) {
 }
 const pineMat = textured(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), SURF.pine);
 const TREES = [[-5.6, -7.4, 4.6], [-4.4, -2.8, 2.4], [5.7, -2.1, 2.6], [-9.6, -6, 3.1], [6.8, -8, 3.3], [-5.6, 4, 2]];
-instances(pineGeo(MOBILE ? 9 : 14), pineMat, MOBILE ? 105 : 460, (d, c) => {
+instances(pineGeo(MOBILE ? 12 : 14), pineMat, MOBILE ? 260 : 460, (d, c) => {
   let x, z, r;
   do { const a = R(0, 6.283); r = R(12, 34); x = Math.cos(a) * r; z = Math.sin(a) * r; }
   while (z < -12 && Math.abs(x) < 13 && r < 24 || onFlat(x, z));
@@ -437,7 +437,7 @@ BEDS.forEach(([s, bx, bz, count]) => {
 });
 
 /* ========== Floating and released petals ========== */
-const AMBIENT = MOBILE ? 12 : 60, TOTAL = MOBILE ? 78 : 320, petals = [];
+const AMBIENT = MOBILE ? 32 : 60, TOTAL = MOBILE ? 190 : 320, petals = [];
 const petalGeo = (() => { const b = builder(), w = new T.Color(1, 1, 1); petal(b, I, .1, .085, { cup: .5, curl: .3 }, w, w); return b.geo(); })();
 const petalMesh = new T.InstancedMesh(petalGeo, new T.MeshLambertMaterial({ side: T.DoubleSide, emissive: 0x221014 }), TOTAL);
 petalMesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -804,7 +804,7 @@ function shoot() {
 const drift2 = { value: 0 };
 (() => {
   const P = [], S = [];
-  for (let i = 0; i < (MOBILE ? 360 : 2000); i++) { P.push(R(-14, 14), R(0, 9), R(-16, 9)); S.push(rand()); }
+  for (let i = 0; i < (MOBILE ? 700 : 2000); i++) { P.push(R(-14, 14), R(0, 9), R(-16, 9)); S.push(rand()); }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('s', new T.Float32BufferAttribute(S, 1));
   const pts = new T.Points(g, new T.ShaderMaterial({
@@ -1430,7 +1430,7 @@ renderer.setAnimationLoop(() => {
   let frameDelta = clock.getDelta();
   if (MOBILE) {
     mobileFrameAccumulator += frameDelta;
-    if (mobileFrameAccumulator < 1 / 24) return;
+    if (mobileFrameAccumulator < 1 / 30) return;
     frameDelta = mobileFrameAccumulator;
     mobileFrameAccumulator = 0;
   }
