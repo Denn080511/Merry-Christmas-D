@@ -182,10 +182,10 @@ function buildFlower(s, variant, open) {
 }
 
 /* ========== Scene, camera, light ========== */
-const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 1.8));
+const renderer = new T.WebGLRenderer({ antialias: !MOBILE, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, MOBILE ? 1.15 : 1.8));
 renderer.outputEncoding = T.sRGBEncoding;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !MOBILE;
 renderer.shadowMap.type = T.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
@@ -195,14 +195,14 @@ const camera = new T.PerspectiveCamera(50, 1, .1, 120);
 const hemi = new T.HemisphereLight(0xffd9ea, 0xd9b8c8, .7);
 scene.add(hemi);
 const sun = new T.DirectionalLight(0xffc4b0, .65);
-sun.position.set(-7, 8, 3); sun.castShadow = true;
+sun.position.set(-7, 8, 3); sun.castShadow = !MOBILE;
 sun.shadow.mapSize.setScalar(MOBILE ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 30 });
 sun.shadow.bias = -.0005; sun.shadow.normalBias = .02;
 scene.add(sun);
 
 const sky = { uN: { value: 0 }, uT: { value: 0 }, uA: { value: 0 } };
-scene.add(new T.Mesh(new T.SphereGeometry(80, 32, 20), new T.ShaderMaterial({
+scene.add(new T.Mesh(new T.SphereGeometry(80, MOBILE ? 20 : 32, MOBILE ? 14 : 20), new T.ShaderMaterial({
   side: T.BackSide, depthWrite: false, uniforms: sky,
   vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
   fragmentShader: `varying vec3 d; uniform float uN, uT, uA;
@@ -263,7 +263,7 @@ BENCHES.forEach(([x, z]) => FLATS.push([x, z, 1, hills(x, z)]));
 SHRUBS.forEach(([x, z]) => FLATS.push([x, z, .5, hills(x, z)]));
 
 (() => {
-  const g = new T.PlaneGeometry(130, 130, 200, 200).rotateX(-Math.PI / 2), p = g.attributes.position, c = [];
+  const g = new T.PlaneGeometry(130, 130, MOBILE ? 110 : 200, MOBILE ? 110 : 200).rotateX(-Math.PI / 2), p = g.attributes.position, c = [];
   const snow = col('#eee4ee'), shade = col('#d9c6de'), path = col('#cdaeb9');
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i);
@@ -297,7 +297,7 @@ function windy(mat, weight, amp) {
 }
 function instances(geo, mat, count, place) {
   const mesh = new T.InstancedMesh(geo, mat, count), d = new T.Object3D(), c = new T.Color();
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < (MOBILE ? Math.ceil(count * .78) : count); i++) {
     c.setRGB(1, 1, 1); place(d, c, i); d.updateMatrix();
     mesh.setMatrixAt(i, d.matrix); mesh.setColorAt(i, c);
   }
@@ -437,7 +437,7 @@ BEDS.forEach(([s, bx, bz, count]) => {
 });
 
 /* ========== Floating and released petals ========== */
-const AMBIENT = 60, TOTAL = 320, petals = [];
+const AMBIENT = MOBILE ? 30 : 60, TOTAL = MOBILE ? 170 : 320, petals = [];
 const petalGeo = (() => { const b = builder(), w = new T.Color(1, 1, 1); petal(b, I, .1, .085, { cup: .5, curl: .3 }, w, w); return b.geo(); })();
 const petalMesh = new T.InstancedMesh(petalGeo, new T.MeshLambertMaterial({ side: T.DoubleSide, emissive: 0x221014 }), TOTAL);
 petalMesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -652,7 +652,7 @@ const halo = (parent, y, size) => {
 };
 
 /* Pooled sparkles: ornaments, lanterns, frost and shooting stars all share these */
-const SN = 500, sp = Array.from({ length: SN }, () => ({ v: V3(0, 0, 0), life: 0, max: 1, g: 0 }));
+const SN = MOBILE ? 280 : 500, sp = Array.from({ length: SN }, () => ({ v: V3(0, 0, 0), life: 0, max: 1, g: 0 }));
 const sg = new T.BufferGeometry(), sPos = new T.BufferAttribute(new Float32Array(SN * 3), 3),
   sCol = new T.BufferAttribute(new Float32Array(SN * 3), 3), sSize = new T.BufferAttribute(new Float32Array(SN), 1),
   sA = new T.BufferAttribute(new Float32Array(SN), 1);
@@ -1123,7 +1123,7 @@ FLATS.slice(1, 3).forEach(([x, z, r, y]) => {
 })();
 
 /* Footprints */
-const PRINTS = 60, prints = Array.from({ length: PRINTS }, () => ({ x: 0, z: 0, life: 0, s: 1 }));
+const PRINTS = MOBILE ? 36 : 60, prints = Array.from({ length: PRINTS }, () => ({ x: 0, z: 0, life: 0, s: 1 }));
 const printMesh = new T.InstancedMesh(new T.CircleGeometry(.05, 10).rotateX(-Math.PI / 2), new T.MeshLambertMaterial({ color: col('#a58bb5') }), PRINTS);
 printMesh.frustumCulled = false; scene.add(printMesh);
 let pi = 0;
@@ -1425,9 +1425,16 @@ function gather(dt, t) {
 
 /* ========== Animation loop ========== */
 const clock = new T.Clock(), next = new T.Vector3();
-let t = 0;
+let t = 0, mobileFrameAccumulator = 0;
 renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), .05);
+  let frameDelta = clock.getDelta();
+  if (MOBILE) {
+    mobileFrameAccumulator += frameDelta;
+    if (mobileFrameAccumulator < 1 / 30) return;
+    frameDelta = mobileFrameAccumulator;
+    mobileFrameAccumulator = 0;
+  }
+  const dt = Math.min(frameDelta, .05);
   t += dt; wind.uT.value = t;
   const g = wind.uG.value, gd = wind.uD.value;
   g.z *= Math.exp(-dt * 1.6);
